@@ -1,0 +1,43 @@
+application:
+  name: web_data_collector
+  log_level: info  # debug | info | warn | error | fatal
+  log_file: "logs/application.log"
+
+http:
+  user_agent: "web_data_collector/1.0 (educational project)"
+  timeout: 15
+  delay: 0.5
+  retries: 2
+  threads: 3
+  respect_robots: true
+
+# ESA/Webb Picture of the Month
+source:
+  url: "https://esawebb.org/images/potm/"
+  item: "div.col-lg-4:has(.news-wrapper)"
+  next_page: ".prev-next a:contains('Next')"
+  max_pages: 2
+
+fields:
+  external_id:  { selector: ".news-id", pattern: '\A\S+', required: true }
+  title:        { selector: ".news-title", required: true }
+  url:          { selector: "a", attribute: href, type: url, required: true }
+  published_on: { selector: ".news-teaser-potm strong", type: date }
+  image_url:    { selector: ".news-image img", attribute: src, type: url }
+
+filters:
+  - { field: published_on, operator: min, value: 2025-01-01 }
+
+sort:
+  field: published_on
+  order: desc
+
+database:
+  adapter: sqlite
+  path: "data/items.sqlite3"
+  table: items
+  unique_key: external_id
+
+output:
+  directory: "output"
+  format: json

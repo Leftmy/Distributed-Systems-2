@@ -1,0 +1,86 @@
+<h1>Результати парсингу</h1>
+<% running = settings.runner.running? %>
+<div class="actions">
+  <form method="post" action="/scrape">
+    <button name="source" value="yaml" <%= 'disabled' if running %>>Скрапити знову (YAML)</button>
+    <button name="source" value="dsl" <%= 'disabled' if running %>
+            onclick="return confirm('DSL-збір також надішле лист з архівом. Продовжити?')">Скрапити знову (DSL + лист)</button>
+  </form>
+  <a class="button" href="<%= request.fullpath %>">Оновити сторінку</a>
+  <% if @table %>
+    <form method="post" action="/delete" onsubmit="return confirm('Видалити всі записи цієї таблиці?')">
+      <input type="hidden" name="table" value="<%= @table %>">
+      <button class="danger" <%= 'disabled' if running %>>Видалити <%= @table %></button>
+    </form>
+  <% end %>
+</div>
+<% if running %>
+  <p class="status retrying">Триває збір… Сторінка оновиться сама.</p>
+  <script>setTimeout(() => location.reload(), 3000)</script>
+<% elsif settings.runner.message %>
+  <pre><%= settings.runner.message %></pre>
+<% end %>
+<% if @tables.empty? %>
+  <p>База порожня. Запустіть збір: <code>docker compose run --rm app</code></p>
+<% else %>
+  <nav class="tabs">
+    <% @tables.each do |name| %>
+      <a href="/?table=<%= name %>" class="<%= 'active' if name == @table %>"><%= name %></a>
+    <% end %>
+  </nav>
+  <form method="get" action="/">
+    <input type="hidden" name="table" value="<%= @table %>">
+    <label>Пошук <input type="search" name="q" value="<%= param('q') %>"></label>
+    <% filters = {
+         "constellation" => ["Сузір'я", @rows.filter_map { |row| row["constellation"] }],
+         "category" => ["Категорія", @rows.flat_map { |row| WebDataCollector::ResultsReader.categories(row) }]
+       } %>
+    <% filters.each do |name, (label, values)| %>
+      <% next if values.empty? %>
+      <label><%= label %>
+        <select name="<%= name %>">
+          <option value="">усі</option>
+          <% values.uniq.sort.each do |value| %>
+            <option value="<%= value %>" <%= 'selected' if param(name) == value %>><%= value %></option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+    <label>Сортування
+      <select name="sort">
+        <% (@columns - %w[url image_url]).each do |name| %>
+          <option value="<%= name %>" <%= 'selected' if @sort == name %>><%= name %></option>
+        <% end %>
+      </select>
+    </label>
+    <label>Порядок
+      <select name="order">
+        <option value="desc">за спаданням</option>
+        <option value="asc" <%= 'selected' unless @descending %>>за зростанням</option>
+      </select>
+    </label>
+    <button>Показати</button>
+  </form>
+  <p>Знайдено <%= @found.size %> із <%= @rows.size %></p>
+  <section class="cards">
+    <% @found.each do |row| %>
+      <% title = row["title"] || row["name"] || row.values.first %>
+      <% source = image_source(row) %>
+      <article>
+        <% if source %><img src="<%= source %>" alt="" loading="lazy"><% end %>
+        <h2>
+          <% if web_link?(row["url"]) %>
+            <a href="<%= row["url"] %>" target="_blank" rel="noopener noreferrer"><%= title %></a>
+          <% else %>
+            <%= title %>
+          <% end %>
+        </h2>
+        <dl>
+          <% row.except("title", "url", "image_url").compact.each do |name, value| %>
+            <dt><%= name %></dt><dd><%= display(name, value) %></dd>
+          <% end %>
+        </dl>
+      </article>
+    <% end %>
+  </section>
+<% end %>

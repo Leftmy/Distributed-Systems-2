@@ -1,0 +1,28 @@
+<h1>Доставка SMTP</h1>
+<p>Самі листи: <a href="<%= settings.mailpit_url %>" target="_blank" rel="noopener noreferrer">скринька Mailpit</a></p>
+<% if @deliveries.empty? %>
+  <p>Надсилань ще не було. Запустіть worker і DSL-конвеєр із <code>send_archive</code>.</p>
+<% else %>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Стан</th><th>Отримувач</th><th>Тема</th><th>Архів</th><th>Спроб</th><th>Створено</th><th>Оновлено</th><th>Остання помилка</th><th>Завдання</th></tr>
+      </thead>
+      <tbody>
+        <% @deliveries.each do |row| %>
+          <tr>
+            <td class="status <%= row["status"] %>"><%= WebDataCollector::WebApp::STATUSES.fetch(row["status"], row["status"]) %></td>
+            <td><%= row["recipient"] %></td>
+            <td><%= row["subject"] %></td>
+            <td><%= row["archive"] %></td>
+            <td><%= row["attempts"] %></td>
+            <td><%= time(row["created_at"]) %></td>
+            <td><%= time(row["updated_at"]) %></td>
+            <td><%= row["error"] %></td>
+            <td><code><%= row["job_id"] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
