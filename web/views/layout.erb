@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Data Collector</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <strong>Web Data Collector</strong>
+    <nav>
+      <a href="/" class="<%= 'active' if request.path_info == '/' %>">Результати</a>
+      <a href="/deliveries" class="<%= 'active' if request.path_info == '/deliveries' %>">Доставка SMTP</a>
+    </nav>
+  </header>
+  <main><%== yield %></main>
+</body>
+</html>

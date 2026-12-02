@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f8; --card: #fff; --text: #1b222c; --line: #d5dae1; --link: #1657b8;
+  --ok: #17723a; --wait: #8a5a00; --bad: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c; --card: #1c2129; --text: #e4e8ee; --line: #353c47; --link: #8ab8ff;
+    --ok: #6fd694; --wait: #f0bd5c; --bad: #ff9b92;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+header { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
+a { color: var(--link); }
+nav { display: flex; flex-wrap: wrap; gap: 18px; }
+nav a { text-decoration: none; }
+nav a.active { font-weight: 600; border-bottom: 2px solid; }
+.tabs { margin-bottom: 16px; }
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+label { display: grid; font-size: 13px; }
+input, select, button { font: inherit; padding: 6px 10px; max-width: 240px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+article img { display: block; width: 100%; height: 190px; object-fit: cover; }
+h2 { font-size: 17px; line-height: 1.3; margin: 12px 14px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 14px 14px; font-size: 13px; }
+dt { opacity: .75; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.actions button { max-width: none; }
+.button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); text-decoration: none; }
+.danger { color: var(--bad); }
+pre { padding: 12px; background: var(--card); border: 1px solid var(--line); overflow-x: auto; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 14px; }
+th, td { padding: 9px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.status { font-weight: 600; }
+.sent { color: var(--ok); }
+.queued, .retrying { color: var(--wait); }
+.failed, .not_queued { color: var(--bad); }

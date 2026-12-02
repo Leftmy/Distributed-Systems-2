@@ -1,0 +1,63 @@
+x-app: &app
+  build: .
+  image: web_data_collector:latest
+  environment: &app-env
+    MONGO_URL: mongodb://mongo:27017/web_data_collector
+    REDIS_URL: redis://redis:6379/0
+    # Типово Mailpit; справжній SMTP задається у файлі .env (не потрапляє в Git)
+    SMTP_HOST: ${SMTP_HOST:-mailpit}
+    SMTP_PORT: ${SMTP_PORT:-1025}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    MAIL_FROM: ${MAIL_FROM:-collector@example.com}
+    # sqlite | mongodb: перемикає сховище для YAML-запуску
+    DATABASE_ADAPTER: ${DATABASE_ADAPTER:-}
+  volumes:
+    - ./config:/app/config:ro
+    - ./dsl:/app/dsl:ro
+    - ./data:/app/data
+    - ./output:/app/output
+    - ./logs:/app/logs
+
+services:
+  # Частина I: запуск за config/settings.yml (потрібен лише SQLite)
+  app:
+    <<: *app
+
+  # Фоновий процес Sidekiq, який надсилає архів поштою
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-r", "./lib/sidekiq_boot.rb", "-c", "2"]
+    depends_on: [redis, mailpit]
+
+  # Вебінтерфейс (перегляд, збір, видалення): http://localhost:4567
+  web:
+    <<: *app
+    command: ["bundle", "exec", "puma", "-e", "production", "-b", "tcp://0.0.0.0:4567", "config.ru"]
+    ports:
+      - "127.0.0.1:4567:4567"
+
+  test:
+    build: .
+    image: web_data_collector:latest
+    command: ["bundle", "exec", "rake", "test"]
+    environment:
+      TEST_MONGO_URL: mongodb://mongo:27017/web_data_collector_test
+    depends_on: [mongo]
+
+  mongo:
+    image: mongo:4.4
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7.2.3-alpine
+
+  # Локальна поштова скринька: листи нікуди назовні не йдуть
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  mongo_data:
